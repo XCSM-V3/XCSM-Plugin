@@ -1,0 +1,333 @@
+/*
+ * XCSM Enricher Plugin — Styles CSS
+ * =============================================================================
+ * Styles pour :
+ *  - Le Lecteur Etudiant Blade (xcsm-reader-*)
+ *  - Le Studio iFrame Enseignant (xcsm-studio-*)
+ *  - Les composants communs (badges, boutons, ...)
+ *
+ * Publication : php artisan vendor:publish --tag=xcsm-assets
+ * Inclusion : <link rel="stylesheet" href="{{ asset('vendor/xcsm/css/xcsm.css') }}">
+ *
+ * Note : Ce fichier utilise des variables CSS natives (sans Tailwind).
+ * Il est compatible avec les installations Moodle-Client qui utilisent
+ * Tailwind (les classes Tailwind prennent la priorite sur ces styles generiques).
+ */
+
+/* =============================================================================
+   VARIABLES CSS GLOBALES
+   ============================================================================= */
+:root {
+    --xcsm-primary:        #4f46e5; /* indigo-600 */
+    --xcsm-primary-dark:   #3730a3; /* indigo-800 */
+    --xcsm-primary-light:  #e0e7ff; /* indigo-100 */
+    --xcsm-success:        #16a34a; /* green-600 */
+    --xcsm-warning:        #d97706; /* amber-600 */
+    --xcsm-error:          #dc2626; /* red-600 */
+    --xcsm-gray-50:        #f9fafb;
+    --xcsm-gray-100:       #f3f4f6;
+    --xcsm-gray-200:       #e5e7eb;
+    --xcsm-gray-700:       #374151;
+    --xcsm-border-radius:  0.75rem;
+    --xcsm-sidebar-width:  18rem;
+    --xcsm-transition:     150ms ease;
+}
+
+/* =============================================================================
+   LECTEUR ETUDIANT — CONTENEUR PRINCIPAL
+   ============================================================================= */
+.xcsm-reader-container {
+    display:       flex;
+    background:    #fff;
+    border:        1px solid var(--xcsm-gray-200);
+    border-radius: var(--xcsm-border-radius);
+    overflow:      hidden;
+    font-family:   -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* =============================================================================
+   SIDEBAR DE NAVIGATION
+   ============================================================================= */
+.xcsm-sidebar {
+    width:            var(--xcsm-sidebar-width);
+    flex-shrink:      0;
+    background:       var(--xcsm-gray-50);
+    border-right:     1px solid var(--xcsm-gray-200);
+    overflow-y:       auto;
+    display:          flex;
+    flex-direction:   column;
+    position:         sticky;
+    top:              0;
+}
+
+.xcsm-sidebar-header {
+    padding:          0.75rem 1rem;
+    background:       var(--xcsm-primary);
+    color:            #fff;
+    flex-shrink:      0;
+}
+
+.xcsm-sidebar-header .xcsm-cours-titre {
+    font-weight:      700;
+    font-size:        0.875rem;
+    white-space:      nowrap;
+    overflow:         hidden;
+    text-overflow:    ellipsis;
+}
+
+/* Navigation arborescente */
+.xcsm-nav-partie > button {
+    width:            100%;
+    display:          flex;
+    align-items:      center;
+    justify-content:  space-between;
+    padding:          0.5rem 0.75rem;
+    font-size:        0.75rem;
+    font-weight:      700;
+    text-transform:   uppercase;
+    letter-spacing:   0.05em;
+    color:            var(--xcsm-gray-700);
+    background:       transparent;
+    border:           none;
+    cursor:           pointer;
+    transition:       background var(--xcsm-transition);
+    text-align:       left;
+}
+
+.xcsm-nav-partie > button:hover {
+    background: var(--xcsm-primary-light);
+}
+
+.xcsm-nav-granule {
+    display:      flex;
+    align-items:  center;
+    gap:          0.375rem;
+    padding:      0.25rem 0.5rem;
+    font-size:    0.75rem;
+    color:        #6b7280;
+    border-radius: 0.375rem;
+    text-decoration: none;
+    transition:   background var(--xcsm-transition), color var(--xcsm-transition);
+    cursor:       pointer;
+}
+
+.xcsm-nav-granule:hover {
+    background: var(--xcsm-primary-light);
+    color:      var(--xcsm-primary);
+}
+
+.xcsm-nav-granule.vu {
+    color:       var(--xcsm-success);
+    font-weight: 600;
+}
+
+/* =============================================================================
+   ZONE DE CONTENU PRINCIPALE
+   ============================================================================= */
+.xcsm-content {
+    flex:       1;
+    overflow-y: auto;
+    padding:    2rem;
+}
+
+/* Article granule */
+.xcsm-granule {
+    margin-bottom:  2rem;
+    padding-bottom: 2rem;
+    border-bottom:  1px solid var(--xcsm-gray-100);
+    scroll-margin-top: 1.5rem;
+}
+
+.xcsm-granule:last-child {
+    border-bottom: none;
+}
+
+.xcsm-granule h3 {
+    font-size:   1.125rem;
+    font-weight: 700;
+    color:       #111827;
+    margin-bottom: 0.75rem;
+}
+
+/* Contenu HTML des granules (genere par PyMuPDF via Django) */
+.xcsm-granule-content {
+    line-height: 1.7;
+    color:       #374151;
+}
+
+.xcsm-granule-content h1,
+.xcsm-granule-content h2,
+.xcsm-granule-content h3 {
+    margin-top:    1.5rem;
+    margin-bottom: 0.5rem;
+    font-weight:   700;
+    color:         #111827;
+}
+
+.xcsm-granule-content p {
+    margin-bottom: 0.75rem;
+}
+
+.xcsm-granule-content table {
+    width:           100%;
+    border-collapse: collapse;
+    margin:          1rem 0;
+    font-size:       0.875rem;
+}
+
+.xcsm-granule-content th,
+.xcsm-granule-content td {
+    border:   1px solid var(--xcsm-gray-200);
+    padding:  0.5rem 0.75rem;
+    text-align: left;
+}
+
+.xcsm-granule-content th {
+    background: var(--xcsm-gray-100);
+    font-weight: 700;
+}
+
+.xcsm-granule-content pre,
+.xcsm-granule-content code {
+    background:    #f8fafc;
+    border:        1px solid var(--xcsm-gray-200);
+    border-radius: 0.375rem;
+    font-family:   'Fira Code', 'Cascadia Code', monospace;
+    font-size:     0.875em;
+}
+
+.xcsm-granule-content pre {
+    padding:      1rem;
+    overflow-x:   auto;
+    margin:       0.75rem 0;
+}
+
+.xcsm-granule-content code {
+    padding: 0.1em 0.3em;
+}
+
+.xcsm-granule-content blockquote {
+    border-left:  4px solid var(--xcsm-primary);
+    padding-left: 1rem;
+    color:        #6b7280;
+    font-style:   italic;
+    margin:       1rem 0;
+}
+
+/* =============================================================================
+   STUDIO ENSEIGNANT
+   ============================================================================= */
+.xcsm-studio-container {
+    display:        flex;
+    flex-direction: column;
+    background:     #fff;
+}
+
+.xcsm-studio-header {
+    display:         flex;
+    align-items:     center;
+    justify-content: space-between;
+    padding:         0.75rem 1.5rem;
+    background:      linear-gradient(to right, #3730a3, #1d4ed8);
+    color:           #fff;
+    box-shadow:      0 2px 4px rgba(0,0,0,0.1);
+    flex-shrink:     0;
+}
+
+/* =============================================================================
+   BADGES DE STATUT DE SYNCHRONISATION
+   ============================================================================= */
+.xcsm-sync-badge {
+    display:      inline-flex;
+    align-items:  center;
+    gap:          0.375rem;
+    padding:      0.25rem 0.75rem;
+    border-radius: 9999px;
+    font-size:    0.75rem;
+    font-weight:  600;
+}
+
+.xcsm-sync-badge--synced  { background: #dcfce7; color: #15803d; }
+.xcsm-sync-badge--syncing { background: #fef9c3; color: #854d0e; }
+.xcsm-sync-badge--pending { background: #f3f4f6; color: #6b7280; }
+.xcsm-sync-badge--error   { background: #fee2e2; color: #dc2626; }
+
+/* =============================================================================
+   BARRE DE PROGRESSION
+   ============================================================================= */
+.xcsm-progress-bar-track {
+    background:    #312e81;
+    border-radius: 9999px;
+    height:        0.375rem;
+}
+
+.xcsm-progress-bar-fill {
+    background:    #4ade80;
+    border-radius: 9999px;
+    height:        100%;
+    transition:    width 0.5s ease;
+}
+
+/* =============================================================================
+   RESULTATS DE RECHERCHE
+   ============================================================================= */
+.xcsm-resultat {
+    background:    #fff;
+    border:        1px solid var(--xcsm-gray-100);
+    border-radius: var(--xcsm-border-radius);
+    padding:       1rem;
+    margin-bottom: 0.75rem;
+    transition:    box-shadow var(--xcsm-transition);
+}
+
+.xcsm-resultat:hover {
+    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.07);
+}
+
+/* =============================================================================
+   MESSAGE NON DISPONIBLE
+   ============================================================================= */
+.xcsm-reader-unavailable {
+    padding:       1.5rem;
+    background:    #fffbeb;
+    border:        1px solid #fde68a;
+    border-radius: var(--xcsm-border-radius);
+    text-align:    center;
+}
+
+/* =============================================================================
+   RESPONSIVE — Mobile
+   Sidebar devient un accordion horizontal sur mobile
+   ============================================================================= */
+@media (max-width: 768px) {
+    .xcsm-reader-container {
+        flex-direction: column;
+    }
+
+    .xcsm-sidebar {
+        width:    100%;
+        max-height: 40vh;
+        position: static;
+    }
+
+    .xcsm-content {
+        padding: 1rem;
+    }
+
+    .xcsm-studio-header {
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+}
+
+/* =============================================================================
+   ANIMATION SPINNER (pour la sync en cours)
+   ============================================================================= */
+@keyframes xcsm-spin {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+}
+
+.xcsm-spinning {
+    animation: xcsm-spin 1s linear infinite;
+}

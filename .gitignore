@@ -1,0 +1,15 @@
+/vendor/
+/node_modules/
+/public/hot
+/public/storage
+storage/
+.env
+.env.backup
+.env.production
+.phpunit.cache
+*.log
+.DS_Store
+Homestead.yaml
+Homestead.json
+/.idea
+/.vscode
