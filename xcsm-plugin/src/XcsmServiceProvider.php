@@ -5,9 +5,13 @@ declare(strict_types=1);
 namespace Xcsm\EnricherPlugin;
 
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\Route;
+use Xcsm\EnricherPlugin\Http\Middleware\ApplyIFrameSecurityHeaders;
 use Xcsm\EnricherPlugin\Services\ApiClient;
 use Xcsm\EnricherPlugin\Services\SyncManager;
 use Xcsm\EnricherPlugin\Services\WebhookVerifier;
+use Xcsm\EnricherPlugin\Services\XcsmIFrameService;
 
 /**
  * XcsmServiceProvider
@@ -64,6 +68,11 @@ class XcsmServiceProvider extends ServiceProvider
             );
         });
 
+        // --- Singleton XcsmIFrameService ---
+        $this->app->singleton(XcsmIFrameService::class, function () {
+            return new XcsmIFrameService();
+        });
+
         // --- Singleton WebhookVerifier ---
         $this->app->singleton(WebhookVerifier::class, function ($app) {
             return new WebhookVerifier(
@@ -87,14 +96,27 @@ class XcsmServiceProvider extends ServiceProvider
         $this->registerMigrations();
         $this->registerRoutes();
         $this->registerViews();
+        $this->registerBladeDirectives();
         $this->registerTranslations();
         $this->registerCommands();
         $this->registerPublishables();
+        $this->registerMiddlewareGroups();
     }
 
     // =========================================================================
     // Methodes de registration
     // =========================================================================
+
+    /**
+     * Enregistre le groupe de middleware xcsm-iframe-security.
+     * Utilisable dans les routes : ->middleware('xcsm-iframe-security')
+     */
+    private function registerMiddlewareGroups(): void
+    {
+        Route::middlewareGroup('xcsm-iframe-security', [
+            ApplyIFrameSecurityHeaders::class,
+        ]);
+    }
 
     /**
      * Charge les fichiers de migration du plugin.
@@ -123,6 +145,35 @@ class XcsmServiceProvider extends ServiceProvider
     }
 
     /**
+     * Enregistre la directive Blade @xcsmAssets.
+     *
+     * Problème résolu :
+     *   Plutôt que d'injecter le Service Worker dans un layout hardcodé
+     *   (layouts/app.blade.php), Moodle-Client place @xcsmAssets où il veut.
+     *   Le plugin ne dépend plus d'un nom de fichier layout spécifique.
+     *
+     * Usage dans le layout de Moodle-Client :
+     *   @xcsmAssets
+     */
+    private function registerBladeDirectives(): void
+    {
+        Blade::directive('xcsmAssets', function () {
+            return <<<'PHP'
+            <link rel="stylesheet" href="<?php echo e(asset('vendor/xcsm/xcsm-reader.css')); ?>">
+            <link rel="stylesheet" href="<?php echo e(asset('vendor/xcsm/css/xcsm.css')); ?>">
+            <?php if (config('xcsm.offline_first_enabled', true)): ?>
+            <script>
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('/vendor/xcsm/sw.js')
+                    .catch(function(e) { console.warn('[XCSM] SW registration failed:', e); });
+            }
+            </script>
+            <?php endif; ?>
+            PHP;
+        });
+    }
+
+    /**
      * Charge les fichiers de traduction du plugin.
      * Usage : __('xcsm::messages.sync_success')
      */
@@ -142,6 +193,7 @@ class XcsmServiceProvider extends ServiceProvider
         if ($this->app->runningInConsole()) {
             $this->commands([
                 \Xcsm\EnricherPlugin\Console\Commands\SyncAllCoursCommand::class,
+                \Xcsm\EnricherPlugin\Console\Commands\CheckApiContractCommand::class,
             ]);
         }
     }

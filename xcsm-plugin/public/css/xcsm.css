@@ -18,9 +18,9 @@
    VARIABLES CSS GLOBALES
    ============================================================================= */
 :root {
-    --xcsm-primary:        #4f46e5; /* indigo-600 */
-    --xcsm-primary-dark:   #3730a3; /* indigo-800 */
-    --xcsm-primary-light:  #e0e7ff; /* indigo-100 */
+    --xcsm-primary:        #16a34a; /* green-600 */
+    --xcsm-primary-dark:   #14532d; /* green-900 */
+    --xcsm-primary-light:  #dcfce7; /* green-100 */
     --xcsm-success:        #16a34a; /* green-600 */
     --xcsm-warning:        #d97706; /* amber-600 */
     --xcsm-error:          #dc2626; /* red-600 */
@@ -228,7 +228,7 @@
     align-items:     center;
     justify-content: space-between;
     padding:         0.75rem 1.5rem;
-    background:      linear-gradient(to right, #3730a3, #1d4ed8);
+    background:      linear-gradient(to right, #14532d, #16a34a);
     color:           #fff;
     box-shadow:      0 2px 4px rgba(0,0,0,0.1);
     flex-shrink:     0;
@@ -256,7 +256,7 @@
    BARRE DE PROGRESSION
    ============================================================================= */
 .xcsm-progress-bar-track {
-    background:    #312e81;
+    background:    #14532d;
     border-radius: 9999px;
     height:        0.375rem;
 }

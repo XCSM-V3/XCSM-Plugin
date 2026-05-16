@@ -1,6 +1,6 @@
 {{--
     XCSM Studio — Vue iFrame Enseignant
-    Route : GET /xcsm/studio/{moodleCourseId}
+    Route : GET /xcsm-studio/{moodleCourseId}
 
     Cette vue charge le frontend Next.js XCSM dans une iFrame securisee.
     Elle gere :
@@ -41,7 +41,7 @@
     })"
     x-init="init()"
     class="xcsm-studio-container flex flex-col"
-    style="min-height: calc(100vh - 4rem);"
+    style="min-height: calc(100vh - 4rem); min-height: calc(100svh - 4rem); min-height: calc(100dvh - 4rem);"
 >
     {{-- ===================================================================
          EN-TETE DU STUDIO
@@ -119,7 +119,7 @@
          IFRAME XCSM STUDIO (Next.js)
          Occupe tout l'espace disponible sous l'en-tete
     =================================================================== --}}
-    <div class="flex-1 relative">
+    <div class="flex-1 relative min-h-0">
         {{-- Skeleton loader pendant le chargement de l'iFrame --}}
         <div x-show="!iframeReady"
              class="absolute inset-0 bg-gray-100 animate-pulse flex items-center justify-center">
@@ -139,7 +139,7 @@
             :src="iframeUrl"
             class="w-full border-0 transition-opacity duration-300"
             :class="iframeReady ? 'opacity-100' : 'opacity-0'"
-            style="height: calc(100vh - 7rem);"
+            style="height: 100%; min-height: 600px;"
             allow="clipboard-write"
             @load="onIframeLoad()"
             sandbox="allow-same-origin allow-scripts allow-forms allow-popups allow-downloads"

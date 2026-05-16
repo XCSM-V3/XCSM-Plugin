@@ -8,6 +8,8 @@ use HTMLPurifier;
 use HTMLPurifier_Config;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Xcsm\EnricherPlugin\Contracts\XcsmApiContract;
+use Xcsm\EnricherPlugin\Exceptions\XcsmApiContractException;
 use Xcsm\EnricherPlugin\Exceptions\XcsmApiException;
 use Xcsm\EnricherPlugin\Exceptions\XcsmOfflineException;
 use Xcsm\EnricherPlugin\Models\XcsmCours;
@@ -86,6 +88,9 @@ class SyncManager
                 'parties' => count($arbre['parties'] ?? []),
             ]);
 
+            // Valider le contrat API avant toute insertion (détecte les champs renommés)
+            XcsmApiContract::validateCoursArbre($arbre, $xcsmCoursId);
+
             // Transaction atomique : supprimer puis re-inserer
             DB::transaction(function () use ($arbre, $xcsmCoursId, $moodleCourseId) {
                 // Supprimer les donnees existantes (CASCADE supprime toute la hierarchie)
@@ -112,6 +117,15 @@ class SyncManager
             $this->updateCoursStatus($xcsmCoursId, 'synced');
 
             Log::channel($logChannel)->info("[SyncManager] Sync terminee avec succes pour cours='{$xcsmCoursId}'");
+
+        } catch (XcsmApiContractException $e) {
+            $this->markCoursError($xcsmCoursId, $e->getMessage());
+            Log::channel($logChannel)->critical(
+                "[SyncManager] Contrat API violé pour cours='{$xcsmCoursId}' — " .
+                "Mise à jour de l'API Django détectée. Vérifiez avec : php artisan xcsm:check-contract",
+                ['message' => $e->getMessage()]
+            );
+            throw $e;
 
         } catch (XcsmOfflineException | XcsmApiException $e) {
             $this->markCoursError($xcsmCoursId, $e->getMessage());

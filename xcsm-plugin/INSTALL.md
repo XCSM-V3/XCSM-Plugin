@@ -5,7 +5,7 @@
 Le plugin `xcsm/enricher-plugin` est un package Laravel Hybride Offline-First
 qui integre **XCSM** (Django + MongoDB) dans **Moodle-Client** (Laravel + MySQL).
 
-```
+```text
 Django XCSM (API REST)
        |
        | Webhook HMAC + GET /contenu/cours/{id}/
@@ -21,16 +21,16 @@ Lecteur Blade + Alpine.js (offline)
 
 ## Prerequis
 
-| Composant     | Version minimale |
-|---------------|------------------|
-| PHP           | 8.1              |
-| Laravel       | 10.x ou 11.x     |
-| MySQL         | 8.0 (FULLTEXT InnoDB) |
-| Composer      | 2.x              |
-| Node.js       | 18.x (pour les assets) |
-| Python        | 3.10 (cote Django) |
-| Django        | 4.x              |
-| Django REST Framework | 3.x    |
+| Composant             | Version minimale       |
+| --------------------- | ---------------------- |
+| PHP                   | 8.1                    |
+| Laravel               | 10.x ou 11.x           |
+| MySQL                 | 8.0 (FULLTEXT InnoDB)  |
+| Composer              | 2.x                    |
+| Node.js               | 18.x (pour les assets) |
+| Python                | 3.10 (cote Django)     |
+| Django                | 4.x                    |
+| Django REST Framework | 3.x                    |
 
 ---
 
@@ -85,6 +85,7 @@ php artisan migrate
 ```
 
 Cela cree les tables :
+
 - `xcsm_cours`
 - `xcsm_documents`
 - `xcsm_parties`
@@ -271,7 +272,8 @@ cd xcsm-plugin
 ```
 
 Attendu :
-```
+
+```text
 Tests: 10, Assertions: 25, OK
 ```
 
@@ -339,14 +341,14 @@ php artisan queue:flush
 
 ## 6. Troubleshooting
 
-| Probleme | Cause probable | Solution |
-|----------|----------------|----------|
-| `XcsmOfflineException` | Django injoignable | Verifier `XCSM_API_URL` et que Django est lance |
-| Webhook 401 | Secret HMAC different | Verifier `XCSM_WEBHOOK_SECRET` dans les deux `.env` |
-| Granules vides | MongoDB non connecte cote Django | Verifier `MongoDBClient` dans Django |
-| FULLTEXT ne fonctionne pas | MySQL < 5.7 ou MyISAM | Verifier `ENGINE=InnoDB` et version MySQL |
-| iFrame bloquee | CSP headers | Ajouter `frame-ancestors 'self' XCSM_FRONTEND_URL` |
-| Job bloque en `syncing` | Worker arrete | `php artisan queue:work --queue=xcsm` |
+| Probleme                   | Cause probable                   | Solution                                            |
+| -------------------------- | -------------------------------- | --------------------------------------------------- |
+| `XcsmOfflineException`     | Django injoignable               | Verifier `XCSM_API_URL` et que Django est lance     |
+| Webhook 401                | Secret HMAC different            | Verifier `XCSM_WEBHOOK_SECRET` dans les deux `.env` |
+| Granules vides             | MongoDB non connecte cote Django | Verifier `MongoDBClient` dans Django                |
+| FULLTEXT ne fonctionne pas | MySQL < 5.7 ou MyISAM            | Verifier `ENGINE=InnoDB` et version MySQL           |
+| iFrame bloquee             | CSP headers                      | Ajouter `frame-ancestors 'self' XCSM_FRONTEND_URL`  |
+| Job bloque en `syncing`    | Worker arrete                    | `php artisan queue:work --queue=xcsm`               |
 
 ---
 

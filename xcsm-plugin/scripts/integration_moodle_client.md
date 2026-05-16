@@ -57,7 +57,7 @@ Afficher le Lecteur XCSM sous le contenu Moodle existant.
                 </span>
                 {{-- Lien Studio pour l'enseignant --}}
                 @can('update', $course)
-                <a href="{{ route('xcsm.studio', ['moodleCourseId' => $course->id]) }}"
+                <a href="{{ route('xcsm.studio.show', ['moodleCourseId' => $course->id]) }}"
                    class="text-xs text-indigo-600 hover:underline font-medium">
                     Editer dans XCSM Studio
                 </a>
@@ -82,7 +82,7 @@ Afficher le Lecteur XCSM sous le contenu Moodle existant.
                 <p class="font-semibold text-amber-700">Contenu XCSM non disponible</p>
                 <p class="text-sm text-amber-600">Publiez ce cours depuis XCSM Studio pour l activer.</p>
             </div>
-            <a href="{{ route('xcsm.studio', ['moodleCourseId' => $course->id]) }}"
+            <a href="{{ route('xcsm.studio.show', ['moodleCourseId' => $course->id]) }}"
                class="px-4 py-2 bg-indigo-600 text-white text-sm rounded-lg hover:bg-indigo-700 transition">
                 Ouvrir XCSM Studio
             </a>
@@ -120,7 +120,7 @@ Ajouter le CSS XCSM et Alpine.js.
 ```blade
 {{-- Dans la navigation du tableau de bord enseignant --}}
 @can('update', $course)
-<a href="{{ route('xcsm.studio', ['moodleCourseId' => $course->id]) }}"
+<a href="{{ route('xcsm.studio.show', ['moodleCourseId' => $course->id]) }}"
    class="flex items-center gap-2 px-4 py-2 text-sm text-indigo-700
           bg-indigo-50 rounded-lg hover:bg-indigo-100 transition">
     <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -175,7 +175,7 @@ sudo supervisorctl start xcsm-worker:*
 
 ## 6. Enregistrement de la commande Artisan dans Moodle-Client
 
-### Laravel 11 (`bootstrap/app.php`) :
+### Laravel 11 (`bootstrap/app.php`)
 
 ```php
 use Xcsm\EnricherPlugin\Console\Commands\SyncAllCoursCommand;
@@ -185,7 +185,7 @@ use Xcsm\EnricherPlugin\Console\Commands\SyncAllCoursCommand;
 ])
 ```
 
-### Laravel 10 (`app/Console/Kernel.php`) :
+### Laravel 10 (`app/Console/Kernel.php`)
 
 ```php
 protected $commands = [
@@ -361,7 +361,7 @@ cd moodle-client && php artisan queue:work --queue=xcsm --tries=5 -v
 
 # 5. Dans le navigateur :
 #    a. Se connecter en tant qu enseignant sur Moodle-Client
-#    b. Aller sur /xcsm/studio/{id_du_cours}
+#    b. Aller sur /xcsm-studio/{id_du_cours}
 #    c. Creer/editer un cours dans l iFrame XCSM Studio
 #    d. Cliquer "Publier" dans le Studio
 #    e. Verifier le webhook arrive dans les logs Laravel :

@@ -1,0 +1,14 @@
+/vendor/
+/.env
+/.env.*
+!/.env.example
+/.phpunit.result.cache
+/coverage-html/
+/composer.phar
+/composer_install.log
+/tests ide.php
+/tests_ide_test.php
+/.DS_Store
+/dist/
+*.log
+*.cache

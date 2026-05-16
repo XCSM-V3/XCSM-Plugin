@@ -27,11 +27,11 @@
    ============================================================================ */
 
 :root {
-    --xcsm-indigo-900: #312e81;
-    --xcsm-indigo-700: #4338ca;
-    --xcsm-indigo-500: #6366f1;
-    --xcsm-indigo-100: #e0e7ff;
-    --xcsm-indigo-50 : #eef2ff;
+    --xcsm-indigo-900: #14532d;
+    --xcsm-indigo-700: #15803d;
+    --xcsm-indigo-500: #16a34a;
+    --xcsm-indigo-100: #dcfce7;
+    --xcsm-indigo-50 : #f0fdf4;
 
     --xcsm-green-600 : #16a34a;
     --xcsm-green-50  : #f0fdf4;
@@ -234,8 +234,8 @@
 
 /* Barre de progression */
 .xcsm-progress-bar { width: 120px; height: 8px; background: rgba(255,255,255,.2); border-radius: 9999px; overflow: hidden; flex-shrink: 0; }
-.xcsm-progress-bar__fill { height: 100%; background: #a5b4fc; border-radius: 9999px; transition: width .5s ease; }
-.xcsm-progress-label { font-size: 0.75rem; color: #a5b4fc; min-width: 36px; text-align: right; }
+.xcsm-progress-bar__fill { height: 100%; background: #86efac; border-radius: 9999px; transition: width .5s ease; }
+.xcsm-progress-label { font-size: 0.75rem; color: #bbf7d0; min-width: 36px; text-align: right; }
 
 /* Body lecteur */
 .xcsm-reader__body {
@@ -383,7 +383,7 @@
 .xcsm-studio__header-left { min-width: 0; }
 .xcsm-studio__header-right { display: flex; align-items: center; gap: 12px; flex-shrink: 0; flex-wrap: wrap; }
 .xcsm-studio__title { font-size: 1rem; font-weight: 700; margin: 0; }
-.xcsm-studio__course-ref { font-size: 0.75rem; color: #a5b4fc; }
+.xcsm-studio__course-ref { font-size: 0.75rem; color: #bbf7d0; }
 .xcsm-studio__iframe-wrapper { flex: 1; position: relative; overflow: hidden; background: #fff; }
 .xcsm-studio__iframe { width: 100%; height: 100%; border: none; display: block; }
 .xcsm-studio__iframe--hidden { opacity: 0; pointer-events: none; }

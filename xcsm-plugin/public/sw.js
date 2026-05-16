@@ -104,7 +104,7 @@ self.addEventListener('fetch', (event) => {
         url.pathname.startsWith('/xcsm/admin') ||
         url.pathname.startsWith('/xcsm/webhook') ||
         url.pathname.startsWith('/xcsm/api/progression') ||
-        url.pathname.startsWith('/xcsm/studio')
+        url.pathname.startsWith('/xcsm-studio')
     ) {
         return; // Laisser passer — pas de cache
     }

@@ -164,6 +164,7 @@ class ComposerStaticInit33045c41715ea3f3384c7740b6e81717
         'F' =>
         array (
             'Fruitcake\\Cors\\' => 15,
+            'Firebase\\JWT\\' => 13,
             'Faker\\' => 6,
         ),
         'E' =>
@@ -492,6 +493,10 @@ class ComposerStaticInit33045c41715ea3f3384c7740b6e81717
         'Fruitcake\\Cors\\' =>
         array (
             0 => __DIR__ . '/..' . '/fruitcake/php-cors/src',
+        ),
+        'Firebase\\JWT\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/firebase/php-jwt/src',
         ),
         'Faker\\' =>
         array (
@@ -1417,6 +1422,14 @@ class ComposerStaticInit33045c41715ea3f3384c7740b6e81717
         'Faker\\ValidGenerator' => __DIR__ . '/..' . '/fakerphp/faker/src/Faker/ValidGenerator.php',
         'Filter\\FilterException' => __DIR__ . '/..' . '/symfony/polyfill-php85/Resources/stubs/Filter/FilterException.php',
         'Filter\\FilterFailedException' => __DIR__ . '/..' . '/symfony/polyfill-php85/Resources/stubs/Filter/FilterFailedException.php',
+        'Firebase\\JWT\\BeforeValidException' => __DIR__ . '/..' . '/firebase/php-jwt/src/BeforeValidException.php',
+        'Firebase\\JWT\\CachedKeySet' => __DIR__ . '/..' . '/firebase/php-jwt/src/CachedKeySet.php',
+        'Firebase\\JWT\\ExpiredException' => __DIR__ . '/..' . '/firebase/php-jwt/src/ExpiredException.php',
+        'Firebase\\JWT\\JWK' => __DIR__ . '/..' . '/firebase/php-jwt/src/JWK.php',
+        'Firebase\\JWT\\JWT' => __DIR__ . '/..' . '/firebase/php-jwt/src/JWT.php',
+        'Firebase\\JWT\\JWTExceptionWithPayloadInterface' => __DIR__ . '/..' . '/firebase/php-jwt/src/JWTExceptionWithPayloadInterface.php',
+        'Firebase\\JWT\\Key' => __DIR__ . '/..' . '/firebase/php-jwt/src/Key.php',
+        'Firebase\\JWT\\SignatureInvalidException' => __DIR__ . '/..' . '/firebase/php-jwt/src/SignatureInvalidException.php',
         'Fruitcake\\Cors\\CorsService' => __DIR__ . '/..' . '/fruitcake/php-cors/src/CorsService.php',
         'Fruitcake\\Cors\\Exceptions\\InvalidOptionException' => __DIR__ . '/..' . '/fruitcake/php-cors/src/Exceptions/InvalidOptionException.php',
         'GrahamCampbell\\ResultType\\Error' => __DIR__ . '/..' . '/graham-campbell/result-type/src/Error.php',
@@ -7354,7 +7367,10 @@ class ComposerStaticInit33045c41715ea3f3384c7740b6e81717
         'Whoops\\Util\\Misc' => __DIR__ . '/..' . '/filp/whoops/src/Whoops/Util/Misc.php',
         'Whoops\\Util\\SystemFacade' => __DIR__ . '/..' . '/filp/whoops/src/Whoops/Util/SystemFacade.php',
         'Whoops\\Util\\TemplateHelper' => __DIR__ . '/..' . '/filp/whoops/src/Whoops/Util/TemplateHelper.php',
+        'Xcsm\\EnricherPlugin\\Console\\Commands\\CheckApiContractCommand' => __DIR__ . '/../..' . '/src/Console/Commands/CheckApiContractCommand.php',
         'Xcsm\\EnricherPlugin\\Console\\Commands\\SyncAllCoursCommand' => __DIR__ . '/../..' . '/src/Console/Commands/SyncAllCoursCommand.php',
+        'Xcsm\\EnricherPlugin\\Contracts\\XcsmApiContract' => __DIR__ . '/../..' . '/src/Contracts/XcsmApiContract.php',
+        'Xcsm\\EnricherPlugin\\Exceptions\\XcsmApiContractException' => __DIR__ . '/../..' . '/src/Exceptions/XcsmApiContractException.php',
         'Xcsm\\EnricherPlugin\\Exceptions\\XcsmApiException' => __DIR__ . '/../..' . '/src/Exceptions/XcsmApiException.php',
         'Xcsm\\EnricherPlugin\\Exceptions\\XcsmOfflineException' => __DIR__ . '/../..' . '/src/Exceptions/XcsmOfflineException.php',
         'Xcsm\\EnricherPlugin\\Facades\\XcsmEnricher' => __DIR__ . '/../..' . '/src/Facades/XcsmEnricher.php',
@@ -7365,8 +7381,10 @@ class ComposerStaticInit33045c41715ea3f3384c7740b6e81717
         'Xcsm\\EnricherPlugin\\Http\\Controllers\\XcsmReaderController' => __DIR__ . '/../..' . '/src/Http/Controllers/XcsmReaderController.php',
         'Xcsm\\EnricherPlugin\\Http\\Controllers\\XcsmSearchController' => __DIR__ . '/../..' . '/src/Http/Controllers/XcsmSearchController.php',
         'Xcsm\\EnricherPlugin\\Http\\Controllers\\XcsmStudioController' => __DIR__ . '/../..' . '/src/Http/Controllers/XcsmStudioController.php',
+        'Xcsm\\EnricherPlugin\\Http\\Middleware\\ApplyIFrameSecurityHeaders' => __DIR__ . '/../..' . '/src/Http/Middleware/ApplyIFrameSecurityHeaders.php',
         'Xcsm\\EnricherPlugin\\Http\\Middleware\\VerifyXcsmWebhookSignature' => __DIR__ . '/../..' . '/src/Http/Middleware/VerifyXcsmWebhookSignature.php',
         'Xcsm\\EnricherPlugin\\Jobs\\SyncCoursFromXcsmJob' => __DIR__ . '/../..' . '/src/Jobs/SyncCoursFromXcsmJob.php',
+        'Xcsm\\EnricherPlugin\\Models\\Traits\\HasXcsmCours' => __DIR__ . '/../..' . '/src/Models/Traits/HasXcsmCours.php',
         'Xcsm\\EnricherPlugin\\Models\\XcsmChapitre' => __DIR__ . '/../..' . '/src/Models/XcsmChapitre.php',
         'Xcsm\\EnricherPlugin\\Models\\XcsmCours' => __DIR__ . '/../..' . '/src/Models/XcsmCours.php',
         'Xcsm\\EnricherPlugin\\Models\\XcsmDocument' => __DIR__ . '/../..' . '/src/Models/XcsmDocument.php',
@@ -7378,9 +7396,11 @@ class ComposerStaticInit33045c41715ea3f3384c7740b6e81717
         'Xcsm\\EnricherPlugin\\Services\\ApiClient' => __DIR__ . '/../..' . '/src/Services/ApiClient.php',
         'Xcsm\\EnricherPlugin\\Services\\SyncManager' => __DIR__ . '/../..' . '/src/Services/SyncManager.php',
         'Xcsm\\EnricherPlugin\\Services\\WebhookVerifier' => __DIR__ . '/../..' . '/src/Services/WebhookVerifier.php',
+        'Xcsm\\EnricherPlugin\\Services\\XcsmIFrameService' => __DIR__ . '/../..' . '/src/Services/XcsmIFrameService.php',
+        'Xcsm\\EnricherPlugin\\Tests\\Feature\\IFrameConformityTest' => __DIR__ . '/../..' . '/tests/Feature/IFrameConformityTest.php',
         'Xcsm\\EnricherPlugin\\Tests\\Feature\\WebhookRoutesTest' => __DIR__ . '/../..' . '/tests/Feature/WebhookRoutesTest.php',
-        'Xcsm\\EnricherPlugin\\Tests\\Feature\\XcsmSyncWorkflowTest' => __DIR__ . '/../..' . '/tests/Feature/XcsmSyncWorkflowTest.php',
         'Xcsm\\EnricherPlugin\\Tests\\Integration\\XcsmApiClientTest' => __DIR__ . '/../..' . '/tests/Integration/XcsmApiClientTest.php',
+        'Xcsm\\EnricherPlugin\\Tests\\TestCase' => __DIR__ . '/../..' . '/tests/TestCase.php',
         'Xcsm\\EnricherPlugin\\Tests\\Unit\\SyncManagerTest' => __DIR__ . '/../..' . '/tests/Unit/SyncManagerTest.php',
         'Xcsm\\EnricherPlugin\\Tests\\Unit\\WebhookVerifierTest' => __DIR__ . '/../..' . '/tests/Unit/WebhookVerifierTest.php',
         'Xcsm\\EnricherPlugin\\XcsmServiceProvider' => __DIR__ . '/../..' . '/src/XcsmServiceProvider.php',

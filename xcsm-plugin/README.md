@@ -1,20 +1,20 @@
-# XCSM Enricher Plugin — Version Unifiée 1.0.0
+# XCSM Enricher Plugin — v3.0.0
 
-Plugin Laravel de synchronisation Offline-First entre **XCSM** (Django) et **Moodle-Client** (Laravel).
+Plugin Laravel de synchronisation Offline-First entre **XCSM** (Django), **XCSM Studio** (Next.js) et **Moodle-Client** (Laravel).
 
 ## Fonctionnalités
 
-- **Synchronisation automatique** : Webhooks HMAC-SHA256 depuis Django → Job asynchrone → MySQL local
+- **Synchronisation automatique** : Webhooks HMAC-SHA256 depuis Django, job asynchrone, puis MySQL local
 - **Lecteur Offline-First** : Contenu des cours disponible sans connexion internet
-- **Recherche FULLTEXT** : Recherche instantanée (< 100ms) dans le contenu des granules
+- **Recherche FULLTEXT** : recherche instantanée (< 100ms) dans le contenu des granules
 - **Suivi de progression** : Tracking des consultations par étudiant avec sync offline
-- **Studio enseignant** : Intégration iFrame du frontend Next.js XCSM
+- **Studio enseignant** : page hôte `/xcsm-studio` intégrant la route frontend unique `/studio`
 - **Dashboard admin** : Monitoring de l'état de synchronisation des cours
 - **Sécurité** : Purification HTML (HTMLPurifier), signature HMAC, anti-replay
 
 ## Architecture
 
-```
+```text
 Cours → Parties → Chapitres → Sections → SousSections → Granules
 ```
 
@@ -27,12 +27,12 @@ Cours → Parties → Chapitres → Sections → SousSections → Granules
 
 ## Installation
 
-Voir le guide complet dans `INSTALL.md` ou suivre les étapes ci-dessous.
+Voir `docs/INDEX.md` pour naviguer dans la documentation complète, ou `INSTALL.md` pour une installation rapide.
 
 ### 1. Installer le package
 
 ```bash
-composer require xcsm/enricher-plugin:@dev
+composer require xcsm/enricher-plugin:^3.0
 ```
 
 ### 2. Publier la configuration
@@ -47,7 +47,9 @@ php artisan vendor:publish --tag=xcsm-config
 XCSM_API_URL=http://localhost:8000/api/v1
 XCSM_API_TOKEN=votre_token
 XCSM_WEBHOOK_SECRET=votre_secret_hmac_32_chars_minimum
-XCSM_FRONTEND_URL=http://localhost:3000
+XCSM_FRONTEND_URL=http://localhost:3001
+XCSM_STUDIO_PATH=/studio
+XCSM_STUDIO_HOST_PATH=xcsm-studio
 ```
 
 ### 4. Exécuter les migrations
@@ -84,7 +86,7 @@ cd xcsm-plugin/
 
 ## Structure
 
-```
+```text
 xcsm-plugin/
 ├── composer.json
 ├── config/xcsm.php

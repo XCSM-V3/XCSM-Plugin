@@ -22,15 +22,19 @@ use Xcsm\EnricherPlugin\Http\Controllers\XcsmEmbedController;
 use Xcsm\EnricherPlugin\Http\Controllers\XcsmSearchController;
 use Xcsm\EnricherPlugin\Http\Controllers\XcsmProgressionController;
 use Xcsm\EnricherPlugin\Http\Controllers\XcsmAdminController;
+use Xcsm\EnricherPlugin\Http\Middleware\ApplyIFrameSecurityHeaders;
 
 $prefix = config('xcsm.route_prefix', 'xcsm');
+$guard  = config('xcsm.auth_guard', 'web');
+$studioHostPath = trim((string) config('xcsm.studio_host_path', 'xcsm-studio'), '/');
 
 // =============================================================================
-// 1. WEBHOOKS — Pas d'auth Laravel, verification HMAC dans le controller
+// 1. WEBHOOKS — Pas d'auth Laravel, vérification HMAC dans le controller
+//               Rate limiting pour protéger contre le flood (ENF-10)
 // =============================================================================
 
 Route::prefix($prefix . '/webhook')
-    ->middleware(['api'])
+    ->middleware(['api', 'throttle:30,1'])
     ->group(function () {
         Route::post('/publish', [WebhookController::class, 'handlePublish'])
             ->name('xcsm.webhook.publish');
@@ -43,17 +47,27 @@ Route::prefix($prefix . '/webhook')
     });
 
 // =============================================================================
-// 2. STUDIO — Interface enseignant (requiert authentification)
+// 2. STUDIO — Interface enseignant (requiert authentification + sécurité iFrame)
 // =============================================================================
 
-Route::prefix($prefix)
-    ->middleware(['web', 'auth'])
-    ->group(function () {
-        // Affichage de l'iFrame Studio
-        Route::get('/studio/{moodleCourseId}', [XcsmStudioController::class, 'studio'])
+Route::middleware(['web', 'auth:' . $guard, ApplyIFrameSecurityHeaders::class])
+    ->group(function () use ($studioHostPath) {
+        // Affichage de l'iFrame Studio sur une route hote unique et courte.
+        Route::get($studioHostPath . '/{moodleCourseId?}', [XcsmStudioController::class, 'studio'])
             ->name('xcsm.studio.show')
             ->where('moodleCourseId', '[0-9]+');
+    });
 
+Route::get($prefix, function () use ($studioHostPath) {
+    $query = request()->getQueryString();
+    $target = '/' . $studioHostPath;
+
+    return redirect()->to($query ? $target . '?' . $query : $target);
+})->middleware(['web'])->name('xcsm.home');
+
+Route::prefix($prefix)
+    ->middleware(['web', 'auth:' . $guard, ApplyIFrameSecurityHeaders::class])
+    ->group(function () {
         // Declenchement de la sync depuis l'IHM (postMessage handler)
         Route::post('/trigger-sync', [XcsmStudioController::class, 'triggerSync'])
             ->name('xcsm.api.trigger-sync');
@@ -68,7 +82,7 @@ Route::prefix($prefix)
 // =============================================================================
 
 Route::prefix($prefix . '/reader')
-    ->middleware(['web', 'auth'])
+    ->middleware(['web', 'auth:' . $guard])
     ->group(function () {
         // Page principale du lecteur
         Route::get('/cours/{xcsmCoursId}', [XcsmReaderController::class, 'show'])
@@ -80,11 +94,11 @@ Route::prefix($prefix . '/reader')
     });
 
 // =============================================================================
-// 4. EMBED — Endpoints API pour l'iFrame XCSM Next.js
+// 4. EMBED — Endpoints API pour l'iFrame XCSM Next.js (rate limiting ENF-10)
 // =============================================================================
 
 Route::prefix('api/' . $prefix . '/embed')
-    ->middleware(['api', 'auth:sanctum'])
+    ->middleware(['api', 'auth:sanctum', 'throttle:60,1'])
     ->group(function () {
         // Contexte Moodle pour l'iFrame
         Route::get('/context/{moodleCourseId}', [XcsmEmbedController::class, 'context'])
@@ -99,40 +113,36 @@ Route::prefix('api/' . $prefix . '/embed')
         Route::get('/progression/{xcsmCoursId}', [XcsmEmbedController::class, 'progressionEtudiant'])
             ->name('xcsm.embed.progression');
 
-        // Health check
+        // Health check (sans auth ni throttle)
         Route::get('/health', [XcsmEmbedController::class, 'healthCheck'])
             ->name('xcsm.embed.health')
-            ->withoutMiddleware(['auth:sanctum']);
+            ->withoutMiddleware(['auth:sanctum', 'throttle:60,1']);
     });
 
 // =============================================================================
-// 5. RECHERCHE — FULLTEXT offline
+// 5. RECHERCHE — FULLTEXT offline (rate limiting ENF-10)
 // =============================================================================
 
 Route::prefix($prefix)
-    ->middleware(['web', 'auth'])
+    ->middleware(['web', 'auth:' . $guard, 'throttle:30,1'])
     ->group(function () {
-        // Page de recherche Blade
         Route::get('/recherche', [XcsmSearchController::class, 'search'])
             ->name('xcsm.recherche');
 
-        // Endpoint JSON pour la recherche AJAX
         Route::get('/api/recherche', [XcsmSearchController::class, 'apiSearch'])
             ->name('xcsm.api.recherche');
     });
 
 // =============================================================================
-// 6. PROGRESSION — Suivi etudiant
+// 6. PROGRESSION — Suivi etudiant (rate limiting ENF-10)
 // =============================================================================
 
 Route::prefix($prefix . '/progression')
-    ->middleware(['web', 'auth'])
+    ->middleware(['web', 'auth:' . $guard, 'throttle:120,1'])
     ->group(function () {
-        // Enregistrer la consultation d'un granule
         Route::post('/', [XcsmProgressionController::class, 'store'])
             ->name('xcsm.progression');
 
-        // Progression d'un etudiant sur un cours
         Route::get('/{xcsmCoursId}', [XcsmProgressionController::class, 'show'])
             ->name('xcsm.progression.show');
     });
@@ -142,7 +152,7 @@ Route::prefix($prefix . '/progression')
 // =============================================================================
 
 Route::prefix($prefix . '/admin')
-    ->middleware(['web', 'auth'])
+    ->middleware(['web', 'auth:' . $guard])
     ->group(function () {
         // Dashboard
         Route::get('/dashboard', [XcsmAdminController::class, 'dashboard'])

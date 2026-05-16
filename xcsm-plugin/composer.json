@@ -1,7 +1,7 @@
 {
     "name": "xcsm/enricher-plugin",
     "description": "Plugin Laravel de synchronisation Offline-First entre XCSM (Django) et Moodle-Client (Laravel). Fournit le lecteur de cours, la recherche FULLTEXT, le suivi de progression et l'integration iFrame Studio.",
-    "version": "1.0.0",
+    "version": "3.0.0",
     "type": "library",
     "license": "proprietary",
     "keywords": ["xcsm", "moodle", "lms", "offline-first", "granulation", "laravel-plugin"],
@@ -13,9 +13,10 @@
     ],
     "require": {
         "php": "^8.1",
-        "laravel/framework": "^10.0|^11.0",
+        "ezyang/htmlpurifier": "^4.14",
+        "firebase/php-jwt": "^6.10",
         "guzzlehttp/guzzle": "^7.0",
-        "ezyang/htmlpurifier": "^4.14"
+        "laravel/framework": "^10.0|^11.0"
     },
     "require-dev": {
         "orchestra/testbench": "^8.0|^9.0",
@@ -46,6 +47,10 @@
     "prefer-stable": true,
     "config": {
         "sort-packages": true,
-        "optimize-autoloader": true
+        "optimize-autoloader": true,
+        "audit": {
+            "abandoned": "ignore",
+            "block-insecure": false
+        }
     }
 }

@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Xcsm\EnricherPlugin\Http\Controllers;
 
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Log;
 use Xcsm\EnricherPlugin\Jobs\SyncCoursFromXcsmJob;
 use Xcsm\EnricherPlugin\Models\XcsmCours;
 use Xcsm\EnricherPlugin\Services\SyncManager;
+use Xcsm\EnricherPlugin\Services\XcsmIFrameService;
 
 /**
  * XcsmStudioController
@@ -20,7 +20,7 @@ use Xcsm\EnricherPlugin\Services\SyncManager;
  *
  * Deux routes principales :
  *
- *  GET  /xcsm/studio/{moodle_course_id}
+ *  GET  /xcsm-studio/{moodle_course_id?}
  *       Affiche la page Blade contenant l'iFrame Next.js XCSM Studio.
  *       Accessible uniquement aux enseignants.
  *
@@ -35,54 +35,45 @@ class XcsmStudioController extends Controller
 {
     public function __construct(
         private readonly SyncManager $syncManager,
+        private readonly XcsmIFrameService $iframeService,
     ) {}
 
     // =========================================================================
-    // GET /xcsm/studio/{moodle_course_id}
+    // GET /xcsm-studio/{moodle_course_id?}
     // =========================================================================
 
     /**
      * Affiche la page Studio XCSM (iFrame Next.js) pour les enseignants.
      *
-     * L'iFrame est chargee avec :
-     *  - L'URL du frontend XCSM (Next.js)
-     *  - Le token d'API statique (Bearer)
-     *  - Le moodle_course_id pour le mapping Django <-> Moodle
-     *
-     * Si un cours XCSM est deja associe a ce cours Moodle,
-     * l'iFrame ouvre directement l'editeur de ce cours.
+     * L'URL iFrame est generee via XcsmIFrameService avec un JWT court-terme
+     * (15 min, HS256) conforme EF-01 / ENF-07. Les headers de securite CSP,
+     * X-Frame-Options, CORS sont appliques par le middleware ApplyIFrameSecurityHeaders.
      *
      * @param  Request $request
-     * @param  int     $moodleCourseId  ID du cours dans Moodle-Client
+     * @param  int|null $moodleCourseId  ID du cours dans Moodle-Client
      */
-    public function studio(Request $request, int $moodleCourseId)
+    public function studio(Request $request, ?int $moodleCourseId = null)
     {
-        // Recuperation du cours XCSM associe (peut etre null si pas encore cree)
-        $xcsmCours = XcsmCours::where('moodle_course_id', $moodleCourseId)->first();
+        $moodleCourseId = $moodleCourseId
+            ?? (int) $request->query('moodle_course_id', 0);
 
-        $xcsmCoursId = $xcsmCours?->remote_id;
+        $xcsmCours  = XcsmCours::where('moodle_course_id', $moodleCourseId)->first();
 
-        // Construction de l'URL de l'iFrame
-        $frontendUrl = config('xcsm.frontend_url');
-        $token       = config('xcsm.api_token');
-
-        if ($xcsmCoursId) {
-            // Mode edition : ouvrir un cours existant
-            $iframeUrl = "{$frontendUrl}/embed/cours/{$xcsmCoursId}/edit"
-                       . "?token=" . urlencode($token)
-                       . "&moodle_course_id={$moodleCourseId}";
-        } else {
-            // Mode creation : creer un nouveau cours
-            $iframeUrl = "{$frontendUrl}/embed/cours/create"
-                       . "?token=" . urlencode($token)
-                       . "&moodle_course_id={$moodleCourseId}";
-        }
+        // Generer l'URL iFrame securisee avec JWT (EF-01, ENF-07)
+        $iframeData = $this->iframeService->generateIFrameUrl(
+            moodleCourseId: $moodleCourseId,
+            xcsmCoursId: $xcsmCours?->remote_id,
+            additionalParams: [
+                'moodle_origin' => $request->getSchemeAndHttpHost(),
+            ],
+        );
 
         return view('xcsm::xcsm.studio', [
-            'moodleCourseId' => $moodleCourseId,
-            'xcsmCours'      => $xcsmCours,
-            'iframeUrl'      => $iframeUrl,
-            'syncStatut'     => $xcsmCours?->statut ?? 'not_synced',
+            'moodleCourseId'  => $moodleCourseId,
+            'xcsmCours'       => $xcsmCours,
+            'iframeUrl'       => $iframeData['url'],
+            'xcsmFrontendUrl' => config('xcsm.frontend_url'),
+            'syncStatut'      => $xcsmCours?->statut ?? 'not_synced',
         ]);
     }
 

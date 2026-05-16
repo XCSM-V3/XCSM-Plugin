@@ -8,7 +8,7 @@
     Evenements postMessage ecoutés :
       XCSM_READY             : l'iFrame est chargee (on masque le loader)
       XCSM_PUBLISH_SUCCESS   : l'enseignant a clique "Publier" dans l'iFrame
-                               -> declenche une sync via POST /xcsm/studio/trigger-sync
+                               -> declenche une sync via la route xcsm.api.trigger-sync
       XCSM_SAVE_DRAFT        : sauvegarde brouillon (log uniquement)
       XCSM_RESIZE            : l'iFrame demande un resize (hauteur en px)
 
@@ -27,6 +27,8 @@
 @section('title', 'XCSM Studio — Cours #' . $moodleCourseId)
 
 @section('content')
+<link rel="stylesheet" href="{{ asset('vendor/xcsm/xcsm-reader.css') }}">
+<link rel="stylesheet" href="{{ asset('vendor/xcsm/css/xcsm.css') }}">
 
 <div id="xcsm-studio"
      class="xcsm-studio"
@@ -35,6 +37,8 @@
          moodleCourseId : {{ $moodleCourseId }},
          syncStatut     : '{{ $syncStatut }}',
          frontendOrigin : '{{ rtrim(config('xcsm.frontend_url'), '/') }}',
+         syncUrl        : '{{ route('xcsm.api.trigger-sync') }}',
+         syncStatusUrl  : '{{ route('xcsm.sync-status', '__XCSM_COURS_ID__') }}',
      })"
      x-init="init()">
 
@@ -124,7 +128,7 @@
 
         <iframe
             id="xcsm-iframe"
-            :src="'{{ $iframeUrl }}'"
+            src="{{ $iframeUrl }}"
             class="xcsm-studio__iframe"
             :class="iframeLoading ? 'xcsm-studio__iframe--hidden' : ''"
             sandbox="allow-scripts allow-same-origin allow-forms allow-downloads"
@@ -155,6 +159,32 @@
      ============================================================================ --}}
 @push('scripts')
 <script>
+document.addEventListener('DOMContentLoaded', function () {
+    const iframe = document.getElementById('xcsm-iframe');
+    const loader = document.querySelector('.xcsm-studio__loader');
+    const frontendOrigin = '{{ rtrim(config('xcsm.frontend_url'), '/') }}';
+
+    function hideStudioLoader() {
+        if (loader) loader.style.display = 'none';
+        if (iframe) iframe.classList.remove('xcsm-studio__iframe--hidden');
+    }
+
+    window.addEventListener('message', function (event) {
+        if (event.origin !== frontendOrigin) return;
+        if (event.data && event.data.type === 'XCSM_READY') {
+            hideStudioLoader();
+        }
+    });
+
+    if (iframe) {
+        iframe.addEventListener('load', function () {
+            window.setTimeout(hideStudioLoader, 1200);
+        });
+    }
+
+    window.setTimeout(hideStudioLoader, 6000);
+});
+
 /*
  * xcsmStudio — Composant Alpine.js de la page Studio enseignant.
  *
@@ -164,12 +194,14 @@
  *  - Poller le statut de sync et mettre a jour le badge.
  *  - Afficher les messages flash.
  */
-function xcsmStudio({ coursId, moodleCourseId, syncStatut, frontendOrigin }) {
+function xcsmStudio({ coursId, moodleCourseId, syncStatut, frontendOrigin, syncUrl, syncStatusUrl }) {
     return {
         coursId         : coursId,
         moodleCourseId  : moodleCourseId,
         syncStatut      : syncStatut,
         frontendOrigin  : frontendOrigin,
+        syncUrl         : syncUrl,
+        syncStatusUrl   : syncStatusUrl,
         iframeLoading   : true,
         flashMessage    : '',
         flashType       : 'success',
@@ -194,7 +226,14 @@ function xcsmStudio({ coursId, moodleCourseId, syncStatut, frontendOrigin }) {
             // Verification de l'origine pour la securite
             if (event.origin !== this.frontendOrigin) return;
 
-            const { type, payload } = event.data || {};
+            const { type, version, payload } = event.data || {};
+
+            // Log si version inconnue (aide au diagnostic lors des mises a jour)
+            const SUPPORTED_VERSIONS = ['1.0'];
+            if (version && !SUPPORTED_VERSIONS.includes(version)) {
+                console.warn('[XCSM] Version protocole postMessage inconnue :', version,
+                    '— versions supportees :', SUPPORTED_VERSIONS);
+            }
 
             switch (type) {
                 case 'XCSM_READY':
@@ -242,7 +281,7 @@ function xcsmStudio({ coursId, moodleCourseId, syncStatut, frontendOrigin }) {
             this.syncStatut = 'syncing';
 
             try {
-                const resp = await fetch('/xcsm/studio/trigger-sync', {
+                const resp = await fetch(this.syncUrl, {
                     method : 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -267,6 +306,18 @@ function xcsmStudio({ coursId, moodleCourseId, syncStatut, frontendOrigin }) {
             }
         },
 
+        // -----------------------------------------------------------------------
+        // Invalidation du cache Service Worker apres sync reussie (ENF-09)
+        // -----------------------------------------------------------------------
+        invalidateSwCache(xcsmCoursId) {
+            if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+                navigator.serviceWorker.controller.postMessage({
+                    type    : 'XCSM_INVALIDATE_COURS',
+                    coursId : xcsmCoursId,
+                });
+            }
+        },
+
         // Sync manuelle depuis le bouton de la page
         triggerManualSync() {
             if (this.coursId) {
@@ -286,7 +337,8 @@ function xcsmStudio({ coursId, moodleCourseId, syncStatut, frontendOrigin }) {
                     return;
                 }
                 try {
-                    const resp = await fetch(`/xcsm/api/sync-status/${this.coursId}`);
+                    const url = this.syncStatusUrl.replace('__XCSM_COURS_ID__', encodeURIComponent(this.coursId));
+                    const resp = await fetch(url);
                     const data = await resp.json();
                     this.syncStatut = data.statut;
 
@@ -294,6 +346,8 @@ function xcsmStudio({ coursId, moodleCourseId, syncStatut, frontendOrigin }) {
                     if (data.statut === 'synced' || data.statut === 'error') {
                         clearInterval(this.pollInterval);
                         if (data.statut === 'synced') {
+                            // Invalider le cache SW pour forcer le rechargement du contenu
+                            this.invalidateSwCache(this.coursId);
                             this.showFlash('Synchronisation terminee avec succes !', 'success');
                         } else {
                             this.showFlash('La synchronisation a echoue. Verifiez les logs.', 'error');
